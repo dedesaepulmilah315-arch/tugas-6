@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PPDB Online – SMK Nusantara Bangsa</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=Bebas+Neue&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   ROOT & RESET
+══════════════════════════════════════════ */
+:root {
+  --ink:      #0D1B2A;
+  --ink2:     #1B2D42;
+  --cobalt:   #1148A0;
+  --sky:      #2271E8;
+  --electric: #00C6FF;
+  --gold:     #FFB800;
+  --jade:     #00C896;
+  --rose:     #FF4D6D;
+  --amber:    #FF8C00;
+  --slate:    #5A7090;
+  --mist:     #EEF2F8;
+  --white:    #FFFFFF;
+  --border:   #D8E4F5;
+  --text:     #1C2A3A;
+  --subtext:  #607A96;
+
+  --r4:  4px;  --r8:  8px;  --r12: 12px;
+  --r16: 16px; --r20: 20px; --r24: 24px;
+  --sh:  0 4px 24px rgba(13,27,42,.10);
+  --shl: 0 12px 48px rgba(13,27,42,.16);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Sora',sans-serif;
+  background:var(--mist);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--sky);border-radius:3px}
+
+/* ══════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════ */
+.sidebar{
+  position:fixed;left:0;top:0;bottom:0;
+  width:256px;
+  background:var(--ink);
+  display:flex;flex-direction:column;
+  z-index:200;
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+}
+.sidebar::after{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;
+}
+
+.sb-logo{
+  padding:28px 20px 22px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  position:relative;z-index:1;
+}
+.sb-emblem{
+  width:54px;height:54px;
+  background:linear-gradient(135deg,var(--sky),var(--electric));
+  border-radius:var(--r12);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;margin-bottom:12px;
+  box-shadow:0 6px 20px rgba(0,198,255,.3);
+}
+.sb-school{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:17px;letter-spacing:1.5px;
+  color:var(--white);line-height:1.2;
+}
+.sb-year{
+  font-size:11px;color:rgba(255,255,255,.38);
+  font-family:'DM Mono',monospace;margin-top:4px;
+}
+
+.sb-nav{padding:14px 10px;flex:1;overflow-y:auto;position:relative;z-index:1;}
+.sb-group{
+  font-size:9px;font-weight:700;letter-spacing:2px;
+  color:rgba(255,255,255,.25);text-transform:uppercase;
+  padding:10px 10px 6px;
+}
+.sb-item{
+  display:flex;align-items:center;gap:11px;
+  padding:11px 12px;border-radius:var(--r8);
+  cursor:pointer;margin-bottom:2px;
+  color:rgba(255,255,255,.52);
+  font-size:13.5px;font-weight:500;
+  transition:all .2s;position:relative;
+  user-select:none;
+}
+.sb-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.85);}
+.sb-item.active{
+  background:linear-gradient(90deg,rgba(34,113,232,.45),rgba(0,198,255,.15));
+  color:var(--white);
+}
+.sb-item.active::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:60%;background:var(--electric);border-radius:0 2px 2px 0;
+}
+.sb-icon{font-size:17px;width:20px;text-align:center;flex-shrink:0;}
+.sb-badge{
+  margin-left:auto;background:var(--gold);color:var(--ink);
+  font-size:10px;font-weight:700;
+  padding:2px 7px;border-radius:20px;
+  font-family:'DM Mono',monospace;
+}
+
+.sb-foot{
+  padding:14px 20px;
+  border-top:1px solid rgba(255,255,255,.07);
+  font-size:10.5px;color:rgba(255,255,255,.22);
+  text-align:center;line-height:1.6;
+  position:relative;z-index:1;
+}
+
+/* ══════════════════════════════════════════
+   MAIN AREA
+══════════════════════════════════════════ */
+.main{margin-left:256px;min-height:100vh;display:flex;flex-direction:column;}
+
+/* TOPBAR */
+.topbar{
+  background:var(--white);
+  padding:0 32px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(13,27,42,.06);
+}
+.tb-left{}
+.tb-title{font-size:17px;font-weight:700;color:var(--ink);}
+.tb-sub{font-size:11.5px;color:var(--subtext);margin-top:1px;}
+.tb-right{display:flex;align-items:center;gap:10px;}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:9px 18px;border-radius:var(--r8);border:none;
+  font-family:'Sora',sans-serif;font-size:13px;font-weight:600;
+  cursor:pointer;transition:all .2s;white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh);}
+.btn:active{transform:translateY(0);}
+.btn-primary{background:var(--sky);color:var(--white);}
+.btn-primary:hover{background:#1a63d6;}
+.btn-jade{background:var(--jade);color:var(--white);}
+.btn-jade:hover{filter:brightness(1.08);}
+.btn-gold{background:var(--gold);color:var(--ink);}
+.btn-gold:hover{filter:brightness(1.05);}
+.btn-rose{background:var(--rose);color:var(--white);}
+.btn-amber{background:var(--amber);color:var(--white);}
+.btn-ghost{background:transparent;color:var(--sky);border:1.5px solid var(--sky);}
+.btn-ghost:hover{background:var(--sky);color:var(--white);}
+.btn-muted{background:var(--mist);color:var(--subtext);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+.btn-lg{padding:13px 28px;font-size:14.5px;border-radius:var(--r12);}
+
+/* CONTENT */
+.content{padding:28px 32px;flex:1;}
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════════════
+   HERO BANNER
+══════════════════════════════════════════ */
+.hero-banner{
+  background:linear-gradient(135deg,var(--ink) 0%,var(--ink2) 45%,var(--cobalt) 100%);
+  border-radius:var(--r20);
+  padding:28px 32px;
+  margin-bottom:24px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:relative;overflow:hidden;
+  box-shadow:var(--shl);
+}
+.hero-banner::before{
+  content:'';position:absolute;right:-60px;top:-60px;
+  width:260px;height:260px;
+  background:radial-gradient(circle,rgba(0,198,255,.2) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-banner::after{
+  content:'PPDB';
+  position:absolute;right:32px;bottom:-10px;
+  font-family:'Bebas Neue',sans-serif;
+  font-size:110px;letter-spacing:4px;
+  color:rgba(255,255,255,.04);
+  pointer-events:none;line-height:1;
+}
+.hero-text .tag{
+  display:inline-block;
+  background:rgba(0,198,255,.15);
+  color:var(--electric);
+  font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:4px 10px;border-radius:20px;margin-bottom:10px;
+  border:1px solid rgba(0,198,255,.25);
+}
+.hero-text h2{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:34px;letter-spacing:1px;
+  color:var(--white);line-height:1.1;
+}
+.hero-text p{font-size:13px;color:rgba(255,255,255,.5);margin-top:8px;}
+.hero-stats{display:flex;gap:28px;position:relative;z-index:1;}
+.hs-item{text-align:center;}
+.hs-val{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:36px;color:var(--white);line-height:1;
+}
+.hs-lbl{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px;}
+
+/* ══════════════════════════════════════════
+   STAT CARDS
+══════════════════════════════════════════ */
+.stat-row{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:14px;margin-bottom:24px;
+}
+.stat-card{
+  background:var(--white);border-radius:var(--r16);
+  padding:18px 20px;
+  border:1px solid var(--border);
+  box-shadow:var(--sh);
+  transition:transform .2s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.stat-card:hover{transform:translateY(-3px);box-shadow:var(--shl);}
+.stat-card::after{
+  content:'';position:absolute;bottom:-12px;right:-12px;
+  width:64px;height:64px;border-radius:50%;
+  background:currentColor;opacity:.06;
+}
+.sc-icon{
+  font-size:22px;width:42px;height:42px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:var(--r8);margin-bottom:12px;
+}
+.sc-val{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:32px;line-height:1;
+}
+.sc-lbl{font-size:11.5px;color:var(--subtext);margin-top:3px;font-weight:500;}
+.sc-blue{color:var(--sky);}
+.sc-blue .sc-icon{background:rgba(34,113,232,.1);}
+.sc-jade{color:var(--jade);}
+.sc-jade .sc-icon{background:rgba(0,200,150,.1);}
+.sc-amber{color:var(--amber);}
+.sc-amber .sc-icon{background:rgba(255,140,0,.1);}
+.sc-gold{color:#D4A000;}
+.sc-gold .sc-icon{background:rgba(255,184,0,.12);}
+.sc-rose{color:var(--rose);}
+.sc-rose .sc-icon{background:rgba(255,77,109,.1);}
+
+/* ══════════════════════════════════════════
+   JURUSAN GRID
+══════════════════════════════════════════ */
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.sec-title{font-size:15px;font-weight:700;color:var(--ink);}
+.sec-sub{font-size:12px;color:var(--subtext);margin-top:2px;}
+.jur-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.jur-card{
+  background:var(--white);border-radius:var(--r16);
+  padding:18px;border:1px solid var(--border);
+  box-shadow:var(--sh);
+  transition:transform .2s;
+}
+.jur-card:hover{transform:translateY(-3px);}
+.jc-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.jc-icon{
+  width:42px;height:42px;border-radius:var(--r8);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.jc-name{font-weight:700;font-size:13.5px;color:var(--ink);}
+.jc-code{
+  font-family:'DM Mono',monospace;
+  font-size:10px;color:var(--subtext);margin-top:2px;
+}
+.jc-nums{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:6px;margin-bottom:10px;
+}
+.jcn{
+  text-align:center;padding:7px 4px;
+  border-radius:var(--r8);background:var(--mist);
+}
+.jcn-v{font-weight:800;font-size:16px;line-height:1;}
+.jcn-l{font-size:9.5px;color:var(--subtext);margin-top:2px;}
+.prog-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width .6s ease;}
+.prog-info{display:flex;justify-content:space-between;font-size:11px;color:var(--subtext);margin-top:6px;}
+
+/* ══════════════════════════════════════════
+   FORM
+══════════════════════════════════════════ */
+.form-card{
+  background:var(--white);border-radius:var(--r20);
+  padding:32px;box-shadow:var(--sh);
+  border:1px solid var(--border);
+}
+.fsec{
+  font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--sky);border-bottom:2px solid var(--sky);
+  padding-bottom:7px;margin-bottom:18px;margin-top:28px;
+}
+.fsec:first-child{margin-top:0;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.fg1{grid-column:1/-1;}
+.fgroup{display:flex;flex-direction:column;gap:5px;}
+.fgroup label{
+  font-size:12px;font-weight:600;color:var(--text);
+}
+.fgroup label .req{color:var(--rose);margin-left:2px;}
+.fgroup input,.fgroup select,.fgroup textarea{
+  border:1.5px solid var(--border);border-radius:var(--r8);
+  padding:10px 13px;font-size:13px;font-family:'Sora',sans-serif;
+  color:var(--text);outline:none;background:var(--white);
+  transition:border-color .2s,box-shadow .2s;
+}
+.fgroup input:focus,.fgroup select:focus,.fgroup textarea:focus{
+  border-color:var(--sky);
+  box-shadow:0 0 0 3px rgba(34,113,232,.1);
+}
+.fgroup input.err,.fgroup select.err,.fgroup textarea.err{
+  border-color:var(--rose);
+  box-shadow:0 0 0 3px rgba(255,77,109,.1);
+}
+.fgroup textarea{min-height:82px;resize:vertical;}
+.factions{
+  display:flex;gap:12px;justify-content:flex-end;
+  padding-top:22px;margin-top:22px;
+  border-top:1px solid var(--border);
+}
+
+/* SUCCESS */
+.success-box{
+  text-align:center;padding:48px 32px;
+  display:none;
+}
+.success-box.show{display:block;animation:fadeUp .4s ease;}
+.suc-ring{
+  width:96px;height:96px;
+  background:linear-gradient(135deg,var(--jade),#00e8a8);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:44px;margin:0 auto 20px;
+  box-shadow:0 8px 32px rgba(0,200,150,.35);
+  animation:pop .4s cubic-bezier(.175,.885,.32,1.275);
+}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.suc-no{
+  font-family:'DM Mono',monospace;
+  font-size:22px;font-weight:500;
+  background:var(--mist);padding:12px 24px;
+  border-radius:var(--r12);display:inline-block;
+  margin:12px 0;border:2px dashed var(--sky);color:var(--sky);
+  letter-spacing:1px;
+}
+.form-wrap.hidden{display:none;}
+
+/* ══════════════════════════════════════════
+   TABLE & FILTERS
+══════════════════════════════════════════ */
+.filter-bar{
+  background:var(--white);border-radius:var(--r12);
+  padding:14px 18px;margin-bottom:14px;
+  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  border:1px solid var(--border);box-shadow:var(--sh);
+}
+.filter-bar input,.filter-bar select{
+  border:1.5px solid var(--border);border-radius:var(--r8);
+  padding:9px 13px;font-size:12.5px;font-family:'Sora',sans-serif;
+  color:var(--text);outline:none;background:var(--mist);
+  transition:border-color .2s;
+}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--sky);}
+.filter-bar input{flex:1;min-width:200px;}
+.filter-bar select{min-width:150px;}
+.tbl-wrap{
+  background:var(--white);border-radius:var(--r16);
+  overflow:hidden;box-shadow:var(--sh);border:1px solid var(--border);
+}
+.tbl-scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{
+  background:var(--ink);color:rgba(255,255,255,.78);
+  font-weight:600;padding:12px 15px;text-align:left;
+  font-size:11px;letter-spacing:.5px;white-space:nowrap;
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:hover{background:#F5F8FF;}
+tbody td{padding:11px 15px;vertical-align:middle;}
+.no-data{
+  text-align:center;padding:52px;
+  color:var(--subtext);font-size:14px;
+}
+.tbl-footer{
+  padding:12px 18px;background:var(--mist);
+  font-size:12px;color:var(--subtext);
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--border);
+}
+
+/* STATUS BADGE */
+.badge{
+  display:inline-block;padding:3px 9px;border-radius:20px;
+  font-size:10.5px;font-weight:700;letter-spacing:.3px;
+}
+.b-tunggu{background:#FEF3C7;color:#92400E;}
+.b-terima{background:#D1FAE5;color:#065F46;}
+.b-tolak{background:#FEE2E2;color:#991B1B;}
+.b-cadang{background:#DBEAFE;color:#1E40AF;}
+
+/* ══════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;background:rgba(13,27,42,.72);
+  backdrop-filter:blur(5px);z-index:500;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--white);border-radius:var(--r20);
+  width:100%;max-width:700px;max-height:90vh;
+  overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:0 28px 80px rgba(13,27,42,.35);
+  animation:mIn .25s ease;
+}
+.modal-sm{max-width:460px;}
+@keyframes mIn{
+  from{opacity:0;transform:scale(.94) translateY(16px)}
+  to{opacity:1;transform:scale(1) translateY(0)}
+}
+.mhead{
+  padding:18px 24px;
+  background:linear-gradient(135deg,var(--ink),var(--cobalt));
+  display:flex;align-items:center;justify-content:space-between;
+}
+.mhead h3{font-size:15px;font-weight:700;color:var(--white);}
+.mclose{
+  background:rgba(255,255,255,.12);border:none;
+  color:var(--white);width:30px;height:30px;
+  border-radius:var(--r8);cursor:pointer;font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .2s;
+}
+.mclose:hover{background:rgba(255,255,255,.22);}
+.mbody{padding:22px 24px;overflow-y:auto;flex:1;}
+.mfoot{
+  padding:14px 24px;border-top:1px solid var(--border);
+  display:flex;gap:10px;justify-content:flex-end;
+  background:var(--mist);
+}
+
+/* DETAIL MODAL */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:0;}
+.dr{
+  padding:9px 0;border-bottom:1px solid var(--border);
+}
+.dr:last-child{border-bottom:none;}
+.dl{font-size:10.5px;font-weight:700;color:var(--subtext);text-transform:uppercase;letter-spacing:.5px;}
+.dv{font-size:13px;font-weight:500;color:var(--text);margin-top:2px;}
+.dsec{
+  grid-column:1/-1;
+  font-size:10.5px;font-weight:700;letter-spacing:1.5px;
+  color:var(--sky);text-transform:uppercase;
+  border-bottom:2px solid var(--sky);
+  padding-bottom:5px;margin:16px 0 10px;
+}
+.no-head{
+  background:linear-gradient(135deg,var(--ink),var(--cobalt));
+  border-radius:var(--r12);padding:14px 18px;
+  margin-bottom:18px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.no-head .no-val{
+  font-family:'DM Mono',monospace;
+  font-size:15px;color:var(--white);font-weight:500;letter-spacing:.5px;
+}
+
+/* ══════════════════════════════════════════
+   LAPORAN PAGE
+══════════════════════════════════════════ */
+.lap-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}
+.lap-card{background:var(--white);border-radius:var(--r16);padding:22px;border:1px solid var(--border);box-shadow:var(--sh);}
+.lap-card h4{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:14px;}
+.exp-btn-list{display:flex;flex-direction:column;gap:8px;}
+.stat-list{display:flex;flex-direction:column;gap:8px;}
+.sl-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:9px 12px;background:var(--mist);border-radius:var(--r8);
+}
+.sl-lbl{font-size:13px;font-weight:500;}
+.sl-val{font-weight:800;font-size:15px;}
+
+/* ══════════════════════════════════════════
+   ALERT / TOAST
+══════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:999;
+  background:var(--ink);color:var(--white);
+  padding:13px 20px;border-radius:var(--r12);
+  font-size:13px;font-weight:500;
+  box-shadow:0 8px 32px rgba(0,0,0,.25);
+  display:flex;align-items:center;gap:10px;
+  transform:translateY(100px);opacity:0;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  max-width:340px;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast-jade{background:var(--jade);}
+.toast-rose{background:var(--rose);}
+.toast-sky{background:var(--sky);}
+
+/* ══════════════════════════════════════════
+   SPINNER
+══════════════════════════════════════════ */
+.spin{
+  display:inline-block;width:16px;height:16px;
+  border:2px solid rgba(255,255,255,.4);
+  border-top-color:#fff;border-radius:50%;
+  animation:rot .6s linear infinite;
+}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+@media(max-width:1100px){
+  .stat-row{grid-template-columns:repeat(3,1fr);}
+  .jur-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:800px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .stat-row{grid-template-columns:repeat(2,1fr);}
+  .fg,.fg3{grid-template-columns:1fr;}
+  .fg1{grid-column:1;}
+  .lap-grid{grid-template-columns:1fr;}
+  .content{padding:18px 16px;}
+  .topbar{padding:0 16px;}
+}
+
+/* ══════════════════════════════════════════
+   HAMBURGER
+══════════════════════════════════════════ */
+.hamburger{
+  display:none;
+  background:none;border:none;cursor:pointer;padding:6px;
+  flex-direction:column;gap:4px;
+}
+.hamburger span{
+  display:block;width:22px;height:2px;
+  background:var(--ink);border-radius:2px;transition:all .3s;
+}
+@media(max-width:800px){.hamburger{display:flex;}}
+
+/* ══════════════════════════════════════════
+   MISC
+══════════════════════════════════════════ */
+.divider{height:1px;background:var(--border);margin:20px 0;}
+.chip{
+  display:inline-block;padding:2px 8px;border-radius:20px;
+  font-size:11px;font-weight:600;
+  background:rgba(34,113,232,.1);color:var(--sky);
+}
+.act-btns{display:flex;gap:5px;}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-emblem">🏫</div>
+    <div class="sb-school">SMK Ansoruna Subang</div>
+    <div class="sb-year">PPDB T.A. 2025/2026</div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-group">Utama</div>
+    <div class="sb-item active" onclick="nav('dashboard')">
+      <span class="sb-icon">📊</span> Dashboard
+    </div>
+    <div class="sb-item" onclick="nav('formulir')">
+      <span class="sb-icon">📝</span> Formulir Daftar
+    </div>
+    <div class="sb-item" onclick="nav('data')">
+      <span class="sb-icon">👥</span> Data Pendaftar
+      <span class="sb-badge" id="badge-jml">0</span>
+    </div>
+    <div class="sb-group">Administrasi</div>
+    <div class="sb-item" onclick="nav('jurusan')">
+      <span class="sb-icon">🎓</span> Jurusan & Kuota
+    </div>
+    <div class="sb-item" onclick="nav('laporan')">
+      <span class="sb-icon">📋</span> Laporan & Export
+    </div>
+  </nav>
+
+  <div class="sb-foot">
+    © 2025 SMK Ansoruna Subang<br>
+    Sistem PPDB Online v2.0
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button class="hamburger" id="hmb" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="tb-left">
+        <div class="tb-title" id="tb-title">Dashboard PPDB</div>
+        <div class="tb-sub" id="tb-sub">Penerimaan Peserta Didik Baru T.A. 2025/2026</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <button class="btn btn-jade" onclick="exportExcel('semua')">
+        📊 Export Excel
+      </button>
+      <button class="btn btn-primary" onclick="nav('formulir')">
+        ✏️ Daftar Sekarang
+      </button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ══════ DASHBOARD ══════ -->
+    <div class="page active" id="page-dashboard">
+
+      <div class="hero-banner">
+        <div class="hero-text">
+          <div class="tag">TAHUN AJARAN 2025 / 2026</div>
+          <h2>PENERIMAAN PESERTA<br>DIDIK BARU</h2>
+          <p>Periode: 1 Januari – 31 Agustus 2025 &nbsp;|&nbsp; Kuota Total: 216 Siswa</p>
+        </div>
+        <div class="hero-stats" id="hero-stats">
+          <div class="hs-item">
+            <div class="hs-val" id="hs-total">0</div>
+            <div class="hs-lbl">Total Daftar</div>
+          </div>
+          <div class="hs-item">
+            <div class="hs-val" id="hs-terima">0</div>
+            <div class="hs-lbl">Diterima</div>
+          </div>
+          <div class="hs-item">
+            <div class="hs-val" id="hs-tunggu">0</div>
+            <div class="hs-lbl">Menunggu</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card sc-blue">
+          <div class="sc-icon">📋</div>
+          <div class="sc-val" id="sc-total">0</div>
+          <div class="sc-lbl">Total Pendaftar</div>
+        </div>
+        <div class="stat-card sc-jade">
+          <div class="sc-icon">✅</div>
+          <div class="sc-val" id="sc-terima">0</div>
+          <div class="sc-lbl">Diterima</div>
+        </div>
+        <div class="stat-card sc-amber">
+          <div class="sc-icon">⏳</div>
+          <div class="sc-val" id="sc-tunggu">0</div>
+          <div class="sc-lbl">Menunggu Verifikasi</div>
+        </div>
+        <div class="stat-card sc-gold">
+          <div class="sc-icon">📌</div>
+          <div class="sc-val" id="sc-cadang">0</div>
+          <div class="sc-lbl">Cadangan</div>
+        </div>
+        <div class="stat-card sc-rose">
+          <div class="sc-icon">❌</div>
+          <div class="sc-val" id="sc-tolak">0</div>
+          <div class="sc-lbl">Tidak Diterima</div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <div>
+          <div class="sec-title">Rekap Jurusan & Kuota</div>
+          <div class="sec-sub">Status pengisian kuota per program studi</div>
+        </div>
+      </div>
+      <div class="jur-grid" id="jur-dash"></div>
+    </div>
+
+    <!-- ══════ FORMULIR ══════ -->
+    <div class="page" id="page-formulir">
+
+      <!-- SUCCESS -->
+      <div class="success-box" id="suc-box">
+        <div class="suc-ring">🎉</div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--ink)">Pendaftaran Berhasil!</h2>
+        <p style="color:var(--subtext);margin:8px 0 14px;font-size:13.5px">
+          Simpan nomor pendaftaran Anda untuk keperluan administrasi selanjutnya.
+        </p>
+        <div class="suc-no" id="suc-no">—</div>
+        <p style="font-size:12.5px;color:var(--subtext);margin-top:6px">
+          Pantau status penerimaan di menu <strong>Data Pendaftar</strong>
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:24px">
+          <button class="btn btn-primary btn-lg" onclick="resetFormulir()">📝 Daftar Lagi</button>
+          <button class="btn btn-ghost btn-lg" onclick="nav('data')">👥 Lihat Data</button>
+        </div>
+      </div>
+
+      <!-- FORM -->
+      <div class="form-wrap" id="form-wrap">
+        <div class="form-card">
+
+          <div class="fsec">A &nbsp;– Data Pribadi Siswa</div>
+          <div class="fg">
+            <div class="fgroup fg1">
+              <label>Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="f-nama" placeholder="Nama lengkap sesuai akte / ijazah">
+            </div>
+            <div class="fgroup">
+              <label>Tempat Lahir <span class="req">*</span></label>
+              <input type="text" id="f-tmplhr" placeholder="Kota / Kabupaten">
+            </div>
+            <div class="fgroup">
+              <label>Tanggal Lahir <span class="req">*</span></label>
+              <input type="date" id="f-tgllhr">
+            </div>
+            <div class="fgroup">
+              <label>Jenis Kelamin <span class="req">*</span></label>
+              <select id="f-jk">
+                <option value="">— Pilih —</option>
+                <option value="L">Laki-laki</option>
+                <option value="P">Perempuan</option>
+              </select>
+            </div>
+            <div class="fgroup">
+              <label>Agama</label>
+              <select id="f-agama">
+                <option value="">— Pilih —</option>
+                <option>Islam</option><option>Kristen</option>
+                <option>Katolik</option><option>Hindu</option>
+                <option>Buddha</option><option>Konghucu</option>
+              </select>
+            </div>
+            <div class="fgroup">
+              <label>No. Telepon / WhatsApp <span class="req">*</span></label>
+              <input type="tel" id="f-telp" placeholder="08xx-xxxx-xxxx">
+            </div>
+            <div class="fgroup">
+              <label>Email</label>
+              <input type="email" id="f-email" placeholder="email@contoh.com">
+            </div>
+            <div class="fgroup fg1">
+              <label>Alamat Lengkap <span class="req">*</span></label>
+              <textarea id="f-alamat" placeholder="Jalan, RT/RW, Desa/Kelurahan, Kecamatan, Kab/Kota"></textarea>
+            </div>
+          </div>
+
+          <div class="fsec">B &nbsp;– Asal Sekolah & Pilihan Jurusan</div>
+          <div class="fg">
+            <div class="fgroup">
+              <label>Asal Sekolah (SMP/MTs) <span class="req">*</span></label>
+              <input type="text" id="f-sekolah" placeholder="Nama sekolah asal">
+            </div>
+            <div class="fgroup">
+              <label>Pilihan Jurusan <span class="req">*</span></label>
+              <select id="f-jurusan">
+                <option value="">— Pilih Jurusan —</option>
+                <option value="TKJ">TKJ – Teknik Komputer & Jaringan</option>
+                <option value="RPL">RPL – Rekayasa Perangkat Lunak</option>
+                <option value="MM">MM – Multimedia</option>
+                <option value="AK">AK – Akuntansi & Keuangan</option>
+                <option value="PM">PM – Pemasaran</option>
+                <option value="APK">APK – Administrasi Perkantoran</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fsec">C &nbsp;– Nilai Akademik</div>
+          <div class="fg3">
+            <div class="fgroup">
+              <label>Rata-rata Nilai UN</label>
+              <input type="number" id="f-un" min="0" max="100" step="0.01" placeholder="85.00">
+            </div>
+            <div class="fgroup">
+              <label>Nilai IPA</label>
+              <input type="number" id="f-ipa" min="0" max="100" step="0.01" placeholder="85.00">
+            </div>
+            <div class="fgroup">
+              <label>Nilai IPS</label>
+              <input type="number" id="f-ips" min="0" max="100" step="0.01" placeholder="85.00">
+            </div>
+            <div class="fgroup">
+              <label>Nilai Matematika</label>
+              <input type="number" id="f-mtk" min="0" max="100" step="0.01" placeholder="85.00">
+            </div>
+            <div class="fgroup">
+              <label>Nilai Bahasa Indonesia</label>
+              <input type="number" id="f-bindo" min="0" max="100" step="0.01" placeholder="85.00">
+            </div>
+            <div class="fgroup">
+              <label>Nilai Bahasa Inggris</label>
+              <input type="number" id="f-bing" min="0" max="100" step="0.01" placeholder="85.00">
+            </div>
+          </div>
+
+          <div class="fsec">D &nbsp;– Data Orang Tua / Wali</div>
+          <div class="fg">
+            <div class="fgroup">
+              <label>Nama Ayah <span class="req">*</span></label>
+              <input type="text" id="f-ayah" placeholder="Nama lengkap ayah">
+            </div>
+            <div class="fgroup">
+              <label>Nama Ibu <span class="req">*</span></label>
+              <input type="text" id="f-ibu" placeholder="Nama lengkap ibu">
+            </div>
+            <div class="fgroup">
+              <label>Pekerjaan Orang Tua</label>
+              <select id="f-kerja">
+                <option value="">— Pilih —</option>
+                <option>PNS / TNI / POLRI</option>
+                <option>Karyawan Swasta</option>
+                <option>Wiraswasta</option>
+                <option>Petani / Nelayan</option>
+                <option>Buruh</option>
+                <option>Guru / Dosen</option>
+                <option>Dokter / Tenaga Medis</option>
+                <option>Tidak Bekerja</option>
+                <option>Lainnya</option>
+              </select>
+            </div>
+            <div class="fgroup">
+              <label>No. Telepon Orang Tua</label>
+              <input type="tel" id="f-telpOrtu" placeholder="08xx-xxxx-xxxx">
+            </div>
+            <div class="fgroup fg1">
+              <label>Penghasilan Orang Tua (per bulan)</label>
+              <select id="f-income">
+                <option value="">— Pilih —</option>
+                <option>Di bawah Rp 1.000.000</option>
+                <option>Rp 1.000.000 – Rp 2.500.000</option>
+                <option>Rp 2.500.000 – Rp 5.000.000</option>
+                <option>Rp 5.000.000 – Rp 10.000.000</option>
+                <option>Di atas Rp 10.000.000</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="fsec">E &nbsp;– Keterangan Tambahan</div>
+          <div class="fg">
+            <div class="fgroup">
+              <label>Prestasi / Penghargaan</label>
+              <input type="text" id="f-prestasi" placeholder="Contoh: Juara 1 OSN Matematika Kab.">
+            </div>
+            <div class="fgroup">
+              <label>Kebutuhan Khusus</label>
+              <select id="f-khusus">
+                <option value="Tidak">Tidak Ada</option>
+                <option value="Difabel">Difabel</option>
+                <option value="Afirmasi">Afirmasi (tidak mampu)</option>
+                <option value="Perpindahan">Perpindahan Tugas Ortu</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="factions">
+            <button class="btn btn-muted btn-lg" onclick="resetFormulir()">🔄 Reset</button>
+            <button class="btn btn-primary btn-lg" id="btn-submit" onclick="submitForm()">
+              ✅ Kirim Pendaftaran
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ DATA PENDAFTAR ══════ -->
+    <div class="page" id="page-data">
+      <div class="filter-bar">
+        <input type="text" id="ft-cari" placeholder="🔍 Cari nama, no. daftar, asal sekolah..." oninput="renderTable()">
+        <select id="ft-status" onchange="renderTable()">
+          <option value="">Semua Status</option>
+          <option>Menunggu</option>
+          <option>Diterima</option>
+          <option>Ditolak</option>
+          <option>Cadangan</option>
+        </select>
+        <select id="ft-jurusan" onchange="renderTable()">
+          <option value="">Semua Jurusan</option>
+          <option value="TKJ">TKJ</option>
+          <option value="RPL">RPL</option>
+          <option value="MM">MM</option>
+          <option value="AK">AK</option>
+          <option value="PM">PM</option>
+          <option value="APK">APK</option>
+        </select>
+        <button class="btn btn-jade" onclick="exportExcel('filter')">📊 Export Excel</button>
+      </div>
+
+      <div class="tbl-wrap">
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>No. Pendaftaran</th>
+                <th>Nama Lengkap</th>
+                <th>JK</th>
+                <th>Asal Sekolah</th>
+                <th>Jurusan</th>
+                <th>Nilai UN</th>
+                <th>Status</th>
+                <th>Tgl Daftar</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-body">
+              <tr><td colspan="10" class="no-data">Belum ada data</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-footer">
+          <span id="tbl-info">0 data ditemukan</span>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--subtext)">
+            Data tersimpan di browser (localStorage)
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════ JURUSAN ══════ -->
+    <div class="page" id="page-jurusan">
+      <div class="jur-grid" id="jur-full"></div>
+    </div>
+
+    <!-- ══════ LAPORAN ══════ -->
+    <div class="page" id="page-laporan">
+      <div class="lap-grid">
+        <div class="lap-card">
+          <h4>📊 Export ke Excel</h4>
+          <p style="font-size:12.5px;color:var(--subtext);margin-bottom:14px;line-height:1.6">
+            Download data pendaftar dalam format Excel (.xlsx) yang dapat dibuka dengan Microsoft Excel, LibreOffice, atau Google Sheets.
+          </p>
+          <div class="exp-btn-list">
+            <button class="btn btn-jade" onclick="exportExcel('semua')" style="justify-content:center">
+              📊 Export Semua Data
+            </button>
+            <button class="btn btn-primary" onclick="exportExcel('Diterima')" style="justify-content:center">
+              ✅ Export Data Diterima
+            </button>
+            <button class="btn btn-amber" onclick="exportExcel('Menunggu')" style="justify-content:center">
+              ⏳ Export Data Menunggu
+            </button>
+            <button class="btn" style="background:#1E40AF;color:#fff;justify-content:center" onclick="exportExcel('Cadangan')">
+              📌 Export Data Cadangan
+            </button>
+            <button class="btn btn-rose" onclick="exportExcel('Ditolak')" style="justify-content:center">
+              ❌ Export Data Ditolak
+            </button>
+          </div>
+        </div>
+        <div class="lap-card">
+          <h4>📋 Statistik Ringkasan</h4>
+          <div class="stat-list" id="lap-stats"></div>
+        </div>
+      </div>
+
+      <div class="lap-card" style="margin-bottom:0">
+        <h4>📑 Rekap per Jurusan</h4>
+        <div style="overflow-x:auto;margin-top:4px">
+          <table style="width:100%">
+            <thead>
+              <tr>
+                <th>Kode</th><th>Program Studi</th><th>Kuota</th>
+                <th>Pendaftar</th><th>Diterima</th><th>Sisa Kuota</th><th>Terisi</th>
+              </tr>
+            </thead>
+            <tbody id="lap-jur-tbl"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main><!-- /main -->
+
+<!-- ══ MODAL DETAIL ══ -->
+<div class="overlay" id="ov-detail">
+  <div class="modal">
+    <div class="mhead">
+      <h3>Detail Pendaftar</h3>
+      <button class="mclose" onclick="closeOv('ov-detail')">✕</button>
+    </div>
+    <div class="mbody" id="detail-body"></div>
+    <div class="mfoot">
+      <button class="btn btn-rose btn-sm" onclick="hapusData()">🗑 Hapus Data</button>
+      <button class="btn btn-muted btn-sm" onclick="closeOv('ov-detail')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL STATUS ══ -->
+<div class="overlay" id="ov-status">
+  <div class="modal modal-sm">
+    <div class="mhead">
+      <h3>Update Status Pendaftar</h3>
+      <button class="mclose" onclick="closeOv('ov-status')">✕</button>
+    </div>
+    <div class="mbody">
+      <input type="hidden" id="st-id">
+      <div class="fgroup" style="margin-bottom:14px">
+        <label>Nama Pendaftar</label>
+        <div id="st-nama" style="font-weight:700;font-size:14px;color:var(--ink);padding:6px 0"></div>
+      </div>
+      <div class="fgroup" style="margin-bottom:14px">
+        <label>Status Baru <span class="req">*</span></label>
+        <select id="st-val">
+          <option>Menunggu</option>
+          <option>Diterima</option>
+          <option>Ditolak</option>
+          <option>Cadangan</option>
+        </select>
+      </div>
+      <div class="fgroup">
+        <label>Catatan / Keterangan</label>
+        <textarea id="st-ket" placeholder="Catatan tambahan dari admin..." style="min-height:70px"></textarea>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-muted btn-sm" onclick="closeOv('ov-status')">Batal</button>
+      <button class="btn btn-primary btn-sm" onclick="simpanStatus()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<!-- ══ OVERLAY BG MOBILE ══ -->
+<div id="sb-overlay" onclick="closeSidebar()"
+  style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199;"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA & STATE
+// ══════════════════════════════════════════
+const JURUSAN_DATA = [
+  {kode:'TKJ',nama:'Teknik Komputer & Jaringan',kuota:36,icon:'💻',color:'#1565C0'},
+  {kode:'RPL',nama:'Rekayasa Perangkat Lunak',kuota:36,icon:'🖥️',color:'#7C3AED'},
+  {kode:'MM', nama:'Multimedia',               kuota:36,icon:'🎨',color:'#D97706'},
+  {kode:'AK', nama:'Akuntansi & Keuangan',     kuota:36,icon:'💰',color:'#059669'},
+  {kode:'PM', nama:'Pemasaran',                kuota:36,icon:'📦',color:'#DC2626'},
+  {kode:'APK',nama:'Administrasi Perkantoran', kuota:36,icon:'📁',color:'#0891B2'},
+];
+
+let DB   = JSON.parse(localStorage.getItem('ppdb_db') || '[]');
+let aktifDetailId = null;
+
+function saveDB(){ localStorage.setItem('ppdb_db', JSON.stringify(DB)); }
+
+function genNo(){
+  const y = new Date().getFullYear();
+  let num;
+  do { num = String(Math.floor(Math.random()*9000)+1000); }
+  while (DB.some(d => d.no === `PPDB-${y}-${num}`));
+  return `PPDB-${y}-${num}`;
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+const PAGES = {
+  dashboard: ['Dashboard PPDB','Ringkasan penerimaan peserta didik baru T.A. 2025/2026'],
+  formulir:  ['Formulir Pendaftaran','Isi data dengan lengkap dan benar'],
+  data:      ['Data Pendaftar','Kelola dan verifikasi seluruh data pendaftar'],
+  jurusan:   ['Jurusan & Kuota','Informasi program studi dan status kuota'],
+  laporan:   ['Laporan & Export','Rekap dan unduh data PPDB'],
+};
+
+function nav(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const idx=['dashboard','formulir','data','jurusan','laporan'].indexOf(p);
+  document.querySelectorAll('.sb-item')[idx]?.classList.add('active');
+  if(PAGES[p]){
+    document.getElementById('tb-title').textContent=PAGES[p][0];
+    document.getElementById('tb-sub').textContent=PAGES[p][1];
+  }
+  closeSidebar();
+  if(p==='dashboard') renderDashboard();
+  if(p==='data')      renderTable();
+  if(p==='jurusan')   renderJurusan();
+  if(p==='laporan')   renderLaporan();
+}
+
+// ══════════════════════════════════════════
+//  STATS HELPER
+// ══════════════════════════════════════════
+function getStats(){
+  const total    = DB.length;
+  const diterima = DB.filter(d=>d.status==='Diterima').length;
+  const ditolak  = DB.filter(d=>d.status==='Ditolak').length;
+  const menunggu = DB.filter(d=>d.status==='Menunggu').length;
+  const cadangan = DB.filter(d=>d.status==='Cadangan').length;
+  return {total,diterima,ditolak,menunggu,cadangan};
+}
+
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard(){
+  const s = getStats();
+  document.getElementById('sc-total').textContent  = s.total;
+  document.getElementById('sc-terima').textContent = s.diterima;
+  document.getElementById('sc-tunggu').textContent = s.menunggu;
+  document.getElementById('sc-cadang').textContent = s.cadangan;
+  document.getElementById('sc-tolak').textContent  = s.ditolak;
+  document.getElementById('hs-total').textContent  = s.total;
+  document.getElementById('hs-terima').textContent = s.diterima;
+  document.getElementById('hs-tunggu').textContent = s.menunggu;
+  document.getElementById('badge-jml').textContent = s.total;
+
+  const el = document.getElementById('jur-dash');
+  el.innerHTML = JURUSAN_DATA.map(j=>{
+    const count = DB.filter(d=>d.jurusan===j.kode).length;
+    const pct   = j.kuota ? Math.min(100,Math.round(count/j.kuota*100)) : 0;
+    const sisa  = Math.max(0,j.kuota-count);
+    const state = pct>=100?'🔴 Kuota Penuh':pct>=75?'🟡 Hampir Penuh':'🟢 Tersedia';
+    return `<div class="jur-card">
+      <div class="jc-top">
+        <div class="jc-icon" style="background:${j.color}18">${j.icon}</div>
+        <div>
+          <div class="jc-name">${j.nama}</div>
+          <div class="jc-code">${j.kode} &nbsp;·&nbsp; Kuota ${j.kuota}</div>
+        </div>
+      </div>
+      <div class="jc-nums">
+        <div class="jcn"><div class="jcn-v" style="color:${j.color}">${count}</div><div class="jcn-l">Pendaftar</div></div>
+        <div class="jcn"><div class="jcn-v" style="color:#10B981">${sisa}</div><div class="jcn-l">Sisa Kuota</div></div>
+        <div class="jcn"><div class="jcn-v" style="color:var(--sky)">${pct}%</div><div class="jcn-l">Terisi</div></div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${j.color}"></div></div>
+      <div class="prog-info"><span>${state}</span><span>${count}/${j.kuota}</span></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  FORMULIR
+// ══════════════════════════════════════════
+function submitForm(){
+  const get = id => document.getElementById(id)?.value?.trim() || '';
+  const req = [
+    ['f-nama','Nama Lengkap'],['f-tmplhr','Tempat Lahir'],
+    ['f-tgllhr','Tanggal Lahir'],['f-jk','Jenis Kelamin'],
+    ['f-telp','No. Telepon'],['f-alamat','Alamat'],
+    ['f-sekolah','Asal Sekolah'],['f-jurusan','Jurusan'],
+    ['f-ayah','Nama Ayah'],['f-ibu','Nama Ibu'],
+  ];
+  // clear errors
+  req.forEach(([id])=>document.getElementById(id)?.classList.remove('err'));
+
+  for(const [id,lbl] of req){
+    if(!get(id)){
+      document.getElementById(id)?.classList.add('err');
+      document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'center'});
+      showToast(`⚠️ Field "${lbl}" wajib diisi!`,'rose');
+      return;
+    }
+  }
+
+  const btn = document.getElementById('btn-submit');
+  btn.innerHTML='<span class="spin"></span> Mengirim...';
+  btn.disabled=true;
+
+  setTimeout(()=>{
+    const record = {
+      id: Date.now(),
+      no: genNo(),
+      nama:       get('f-nama'),
+      tmplhr:     get('f-tmplhr'),
+      tgllhr:     get('f-tgllhr'),
+      jk:         get('f-jk'),
+      agama:      get('f-agama'),
+      telp:       get('f-telp'),
+      email:      get('f-email'),
+      alamat:     get('f-alamat'),
+      sekolah:    get('f-sekolah'),
+      jurusan:    get('f-jurusan'),
+      un:         get('f-un'),
+      ipa:        get('f-ipa'),
+      ips:        get('f-ips'),
+      mtk:        get('f-mtk'),
+      bindo:      get('f-bindo'),
+      bing:       get('f-bing'),
+      ayah:       get('f-ayah'),
+      ibu:        get('f-ibu'),
+      kerja:      get('f-kerja'),
+      telpOrtu:   get('f-telpOrtu'),
+      income:     get('f-income'),
+      prestasi:   get('f-prestasi'),
+      khusus:     get('f-khusus'),
+      status:     'Menunggu',
+      keterangan: '',
+      tglDaftar:  new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}),
+      tsCreate:   Date.now(),
+    };
+    DB.push(record);
+    saveDB();
+
+    document.getElementById('suc-no').textContent = record.no;
+    document.getElementById('form-wrap').classList.add('hidden');
+    document.getElementById('suc-box').classList.add('show');
+    document.getElementById('badge-jml').textContent = DB.length;
+
+    btn.innerHTML='✅ Kirim Pendaftaran';
+    btn.disabled=false;
+  }, 900);
+}
+
+function resetFormulir(){
+  ['f-nama','f-tmplhr','f-tgllhr','f-telp','f-email','f-alamat',
+   'f-sekolah','f-ayah','f-ibu','f-telpOrtu','f-prestasi',
+   'f-un','f-ipa','f-ips','f-mtk','f-bindo','f-bing'
+  ].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el){ el.value=''; el.classList.remove('err'); }
+  });
+  ['f-jk','f-agama','f-jurusan','f-kerja','f-income','f-khusus'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.selectedIndex=0;
+  });
+  document.getElementById('form-wrap').classList.remove('hidden');
+  document.getElementById('suc-box').classList.remove('show');
+}
+
+// ══════════════════════════════════════════
+//  TABLE
+// ══════════════════════════════════════════
+function getFiltered(){
+  const cari   = (document.getElementById('ft-cari')?.value||'').toLowerCase();
+  const status = document.getElementById('ft-status')?.value||'';
+  const jur    = document.getElementById('ft-jurusan')?.value||'';
+  return DB.filter(d=>{
+    const matchC = !cari || d.nama.toLowerCase().includes(cari)
+                         || d.no.toLowerCase().includes(cari)
+                         || (d.sekolah||'').toLowerCase().includes(cari);
+    const matchS = !status || d.status===status;
+    const matchJ = !jur    || d.jurusan===jur;
+    return matchC && matchS && matchJ;
+  }).sort((a,b)=>b.tsCreate-a.tsCreate);
+}
+
+const BADGE = {
+  Menunggu: 'b-tunggu',
+  Diterima: 'b-terima',
+  Ditolak:  'b-tolak',
+  Cadangan: 'b-cadang',
+};
+
+function renderTable(){
+  const data = getFiltered();
+  const tbody= document.getElementById('tbl-body');
+  document.getElementById('tbl-info').textContent = `${data.length} data ditemukan`;
+
+  if(!data.length){
+    tbody.innerHTML='<tr><td colspan="10" class="no-data">📭 Tidak ada data yang cocok</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map((r,i)=>`
+    <tr>
+      <td style="color:var(--subtext);font-family:'DM Mono',monospace">${i+1}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:11.5px;color:var(--sky);font-weight:600">${r.no}</td>
+      <td><strong>${r.nama}</strong></td>
+      <td>${r.jk==='L'?'👦 L':'👧 P'}</td>
+      <td style="font-size:12px">${r.sekolah||'—'}</td>
+      <td><span class="chip">${r.jurusan}</span></td>
+      <td style="font-weight:700;color:var(--ink)">${r.un?parseFloat(r.un).toFixed(1):'—'}</td>
+      <td><span class="badge ${BADGE[r.status]||'b-tunggu'}">${r.status}</span></td>
+      <td style="font-size:11.5px;color:var(--subtext)">${r.tglDaftar}</td>
+      <td>
+        <div class="act-btns">
+          <button class="btn btn-primary btn-sm" onclick="showDetail(${r.id})">👁</button>
+          <button class="btn btn-gold btn-sm" onclick="openStatus(${r.id})" style="color:var(--ink)">✏️</button>
+          <button class="btn btn-rose btn-sm" onclick="confirmHapus(${r.id})">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════
+//  DETAIL MODAL
+// ══════════════════════════════════════════
+function showDetail(id){
+  aktifDetailId = id;
+  const r = DB.find(d=>d.id===id);
+  if(!r) return;
+  const body = document.getElementById('detail-body');
+  const jk = r.jk==='L'?'Laki-laki':'Perempuan';
+  const jur = JURUSAN_DATA.find(j=>j.kode===r.jurusan);
+
+  body.innerHTML=`
+    <div class="no-head">
+      <div>
+        <div style="font-size:10px;color:rgba(255,255,255,.4);letter-spacing:1px;margin-bottom:3px">NO. PENDAFTARAN</div>
+        <div class="no-val">${r.no}</div>
+      </div>
+      <span class="badge ${BADGE[r.status]||'b-tunggu'}" style="font-size:12px;padding:6px 14px">${r.status}</span>
+    </div>
+    <div class="dg">
+      <div class="dsec">DATA PRIBADI</div>
+      <div class="dr"><div class="dl">Nama Lengkap</div><div class="dv">${r.nama}</div></div>
+      <div class="dr"><div class="dl">Jenis Kelamin</div><div class="dv">${jk}</div></div>
+      <div class="dr"><div class="dl">Tempat, Tgl Lahir</div><div class="dv">${r.tmplhr||'—'}, ${r.tgllhr||'—'}</div></div>
+      <div class="dr"><div class="dl">Agama</div><div class="dv">${r.agama||'—'}</div></div>
+      <div class="dr"><div class="dl">No. Telepon</div><div class="dv">${r.telp||'—'}</div></div>
+      <div class="dr"><div class="dl">Email</div><div class="dv">${r.email||'—'}</div></div>
+      <div class="dr" style="grid-column:1/-1"><div class="dl">Alamat</div><div class="dv">${r.alamat||'—'}</div></div>
+
+      <div class="dsec">SEKOLAH & JURUSAN</div>
+      <div class="dr"><div class="dl">Asal Sekolah</div><div class="dv">${r.sekolah||'—'}</div></div>
+      <div class="dr"><div class="dl">Jurusan Pilihan</div><div class="dv">${jur?jur.icon+' '+jur.nama:r.jurusan}</div></div>
+      <div class="dr"><div class="dl">Kebutuhan Khusus</div><div class="dv">${r.khusus||'—'}</div></div>
+      <div class="dr"><div class="dl">Prestasi</div><div class="dv">${r.prestasi||'—'}</div></div>
+
+      <div class="dsec">NILAI AKADEMIK</div>
+      <div class="dr"><div class="dl">Rata-rata UN</div><div class="dv" style="color:var(--sky);font-weight:700">${r.un?parseFloat(r.un).toFixed(2):'—'}</div></div>
+      <div class="dr"><div class="dl">IPA / IPS</div><div class="dv">${r.ipa||'—'} / ${r.ips||'—'}</div></div>
+      <div class="dr"><div class="dl">Matematika</div><div class="dv">${r.mtk||'—'}</div></div>
+      <div class="dr"><div class="dl">B.Indonesia / B.Inggris</div><div class="dv">${r.bindo||'—'} / ${r.bing||'—'}</div></div>
+
+      <div class="dsec">DATA ORANG TUA</div>
+      <div class="dr"><div class="dl">Nama Ayah</div><div class="dv">${r.ayah||'—'}</div></div>
+      <div class="dr"><div class="dl">Nama Ibu</div><div class="dv">${r.ibu||'—'}</div></div>
+      <div class="dr"><div class="dl">Pekerjaan</div><div class="dv">${r.kerja||'—'}</div></div>
+      <div class="dr"><div class="dl">No. Telp Ortu</div><div class="dv">${r.telpOrtu||'—'}</div></div>
+      <div class="dr"><div class="dl">Penghasilan</div><div class="dv">${r.income||'—'}</div></div>
+
+      ${r.keterangan?`<div class="dsec">KETERANGAN ADMIN</div>
+      <div class="dr" style="grid-column:1/-1"><div class="dv" style="color:var(--sky)">${r.keterangan}</div></div>`:''}
+
+      <div class="dsec">INFO PENDAFTARAN</div>
+      <div class="dr"><div class="dl">Tanggal Daftar</div><div class="dv">${r.tglDaftar}</div></div>
+      <div class="dr"><div class="dl">Status</div><div class="dv"><span class="badge ${BADGE[r.status]||'b-tunggu'}">${r.status}</span></div></div>
+    </div>`;
+  openOv('ov-detail');
+}
+
+function hapusData(){
+  if(!confirm('Yakin ingin menghapus data ini?')) return;
+  DB = DB.filter(d=>d.id!==aktifDetailId);
+  saveDB();
+  closeOv('ov-detail');
+  renderTable();
+  renderDashboard();
+  document.getElementById('badge-jml').textContent = DB.length;
+  showToast('🗑 Data berhasil dihapus','rose');
+}
+
+function confirmHapus(id){
+  aktifDetailId = id;
+  const r = DB.find(d=>d.id===id);
+  if(!r) return;
+  if(confirm(`Hapus data pendaftar "${r.nama}"?`)){
+    DB = DB.filter(d=>d.id!==id);
+    saveDB();
+    renderTable();
+    renderDashboard();
+    document.getElementById('badge-jml').textContent = DB.length;
+    showToast('🗑 Data berhasil dihapus','rose');
+  }
+}
+
+// ══════════════════════════════════════════
+//  STATUS MODAL
+// ══════════════════════════════════════════
+function openStatus(id){
+  const r = DB.find(d=>d.id===id);
+  if(!r) return;
+  document.getElementById('st-id').value = id;
+  document.getElementById('st-nama').textContent = r.nama;
+  document.getElementById('st-val').value = r.status;
+  document.getElementById('st-ket').value = r.keterangan||'';
+  openOv('ov-status');
+}
+
+function simpanStatus(){
+  const id  = parseInt(document.getElementById('st-id').value);
+  const val = document.getElementById('st-val').value;
+  const ket = document.getElementById('st-ket').value.trim();
+  const idx = DB.findIndex(d=>d.id===id);
+  if(idx<0) return;
+  DB[idx].status = val;
+  DB[idx].keterangan = ket;
+  saveDB();
+  closeOv('ov-status');
+  renderTable();
+  renderDashboard();
+  showToast(`✅ Status diperbarui → ${val}`,'jade');
+}
+
+// ══════════════════════════════════════════
+//  JURUSAN PAGE
+// ══════════════════════════════════════════
+function renderJurusan(){
+  const el = document.getElementById('jur-full');
+  el.innerHTML = JURUSAN_DATA.map(j=>{
+    const semua   = DB.filter(d=>d.jurusan===j.kode).length;
+    const terima  = DB.filter(d=>d.jurusan===j.kode&&d.status==='Diterima').length;
+    const tunggu  = DB.filter(d=>d.jurusan===j.kode&&d.status==='Menunggu').length;
+    const pct     = j.kuota ? Math.min(100,Math.round(semua/j.kuota*100)) : 0;
+    const sisa    = Math.max(0,j.kuota-semua);
+    const stLabel = pct>=100?'🔴 Kuota Penuh':pct>=75?'🟡 Hampir Penuh':pct>=40?'🟠 Sedang':'🟢 Tersedia';
+    return `<div class="jur-card" style="cursor:default">
+      <div class="jc-top">
+        <div class="jc-icon" style="background:${j.color}18;font-size:24px">${j.icon}</div>
+        <div>
+          <div class="jc-name">${j.nama}</div>
+          <div class="jc-code" style="margin-top:3px">Kode: <strong>${j.kode}</strong> &nbsp;|&nbsp; Kuota: <strong>${j.kuota} siswa</strong></div>
+        </div>
+      </div>
+      <div class="jc-nums" style="grid-template-columns:repeat(4,1fr)">
+        <div class="jcn"><div class="jcn-v" style="color:${j.color}">${semua}</div><div class="jcn-l">Pendaftar</div></div>
+        <div class="jcn"><div class="jcn-v" style="color:#10B981">${terima}</div><div class="jcn-l">Diterima</div></div>
+        <div class="jcn"><div class="jcn-v" style="color:#F59E0B">${tunggu}</div><div class="jcn-l">Menunggu</div></div>
+        <div class="jcn"><div class="jcn-v" style="color:#6366F1">${sisa}</div><div class="jcn-l">Sisa Kuota</div></div>
+      </div>
+      <div class="prog-bar" style="height:8px;margin-top:12px">
+        <div class="prog-fill" style="width:${pct}%;background:${j.color}"></div>
+      </div>
+      <div class="prog-info">
+        <span>${stLabel}</span>
+        <span style="font-weight:700;color:${j.color}">${pct}% terisi &nbsp;(${semua}/${j.kuota})</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  LAPORAN
+// ══════════════════════════════════════════
+function renderLaporan(){
+  const s = getStats();
+  const rows = [
+    ['Total Pendaftar', s.total,    'var(--sky)'],
+    ['Diterima',        s.diterima, 'var(--jade)'],
+    ['Menunggu',        s.menunggu, 'var(--amber)'],
+    ['Cadangan',        s.cadangan, '#4F46E5'],
+    ['Ditolak',         s.ditolak,  'var(--rose)'],
+  ];
+  document.getElementById('lap-stats').innerHTML = rows.map(([l,v,c])=>`
+    <div class="sl-row">
+      <span class="sl-lbl">${l}</span>
+      <span class="sl-val" style="color:${c}">${v}</span>
+    </div>`).join('');
+
+  const tbl = document.getElementById('lap-jur-tbl');
+  tbl.innerHTML = JURUSAN_DATA.map(j=>{
+    const semua  = DB.filter(d=>d.jurusan===j.kode).length;
+    const terima = DB.filter(d=>d.jurusan===j.kode&&d.status==='Diterima').length;
+    const sisa   = Math.max(0,j.kuota-semua);
+    const pct    = j.kuota ? Math.round(semua/j.kuota*100) : 0;
+    return `<tr>
+      <td><span class="chip">${j.kode}</span></td>
+      <td>${j.icon} ${j.nama}</td>
+      <td style="font-weight:700">${j.kuota}</td>
+      <td style="color:var(--sky);font-weight:700">${semua}</td>
+      <td style="color:var(--jade);font-weight:700">${terima}</td>
+      <td style="color:#6366F1;font-weight:700">${sisa}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="prog-bar" style="width:80px;height:6px;display:inline-block">
+            <div class="prog-fill" style="width:${pct}%;background:${j.color}"></div>
+          </div>
+          <span style="font-size:12px;font-weight:700;color:${j.color}">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  EXPORT EXCEL  (menggunakan SheetJS via CDN)
+// ══════════════════════════════════════════
+function exportExcel(mode){
+  let data;
+  if(mode==='semua') data = [...DB];
+  else if(mode==='filter') data = getFiltered();
+  else data = DB.filter(d=>d.status===mode);
+
+  if(!data.length){
+    showToast('⚠️ Tidak ada data untuk diexport','rose');
+    return;
+  }
+
+  // Buat header kolom
+  const header = [
+    'No. Pendaftaran','Nama Lengkap','Jenis Kelamin','Tempat Lahir','Tanggal Lahir',
+    'Agama','No. Telepon','Email','Alamat','Asal Sekolah','Jurusan Pilihan',
+    'Nilai UN','Nilai IPA','Nilai IPS','Nilai MTK','Nilai B.Indo','Nilai B.Ing',
+    'Nama Ayah','Nama Ibu','Pekerjaan Ortu','No. Telp Ortu','Penghasilan Ortu',
+    'Prestasi','Kebutuhan Khusus','Status','Keterangan Admin','Tanggal Daftar'
+  ];
+
+  const rows = data.map(r=>[
+    r.no, r.nama,
+    r.jk==='L'?'Laki-laki':'Perempuan',
+    r.tmplhr, r.tgllhr, r.agama,
+    r.telp, r.email, r.alamat,
+    r.sekolah, r.jurusan,
+    r.un, r.ipa, r.ips, r.mtk, r.bindo, r.bing,
+    r.ayah, r.ibu, r.kerja, r.telpOrtu, r.income,
+    r.prestasi, r.khusus, r.status, r.keterangan, r.tglDaftar
+  ]);
+
+  // Coba pakai SheetJS kalau ada, fallback ke CSV
+  if(window.XLSX){
+    const wb  = XLSX.utils.book_new();
+    const ws  = XLSX.utils.aoa_to_sheet([header,...rows]);
+    // Style header row (lebar kolom)
+    ws['!cols'] = header.map((_,i)=>({wch: i===1||i===8?30:i===2?14:18}));
+    XLSX.utils.book_append_sheet(wb,'Data Pendaftar',ws);
+
+    // Sheet statistik
+    const s = getStats();
+    const statData = [
+      ['SMK NUSANTARA BANGSA – LAPORAN PPDB 2025/2026'],
+      [],
+      ['STATISTIK PENDAFTAR'],
+      ['Total Pendaftar',s.total],
+      ['Diterima',s.diterima],
+      ['Menunggu',s.menunggu],
+      ['Cadangan',s.cadangan],
+      ['Ditolak',s.ditolak],
+      [],
+      ['REKAP PER JURUSAN'],
+      ['Kode','Nama Jurusan','Kuota','Pendaftar','Diterima','Sisa'],
+      ...JURUSAN_DATA.map(j=>{
+        const semua =DB.filter(d=>d.jurusan===j.kode).length;
+        const trm   =DB.filter(d=>d.jurusan===j.kode&&d.status==='Diterima').length;
+        return [j.kode,j.nama,j.kuota,semua,trm,Math.max(0,j.kuota-semua)];
+      })
+    ];
+    const ws2 = XLSX.utils.aoa_to_sheet(statData);
+    XLSX.utils.book_append_sheet(wb,'Statistik',ws2);
+
+    const suffix = mode==='semua'?'Semua':mode==='filter'?'Filter':mode;
+    XLSX.writeFile(wb,`PPDB_${suffix}_${yyyymmdd()}.xlsx`);
+    showToast(`📊 ${data.length} data berhasil diexport ke Excel`,'jade');
+  } else {
+    // Fallback: CSV
+    const bom = '\uFEFF';
+    const csv = bom + [header,...rows].map(r=>
+      r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')
+    ).join('\r\n');
+    const blob = new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const a    = document.createElement('a');
+    a.href     = URL.createObjectURL(blob);
+    a.download = `PPDB_${mode==='semua'?'Semua':mode}_${yyyymmdd()}.csv`;
+    a.click();
+    showToast(`📊 ${data.length} data diexport (format CSV)`,'jade');
+  }
+}
+
+function yyyymmdd(){
+  const d=new Date();
+  return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// Muat SheetJS dari CDN
+(function loadSheetJS(){
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  s.async=true;
+  document.head.appendChild(s);
+})();
+
+// ══════════════════════════════════════════
+//  MODAL HELPERS
+// ══════════════════════════════════════════
+function openOv(id){ document.getElementById(id).classList.add('open'); }
+function closeOv(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type='sky'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast toast-${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.classList.remove('show'); }, 3200);
+}
+
+// ══════════════════════════════════════════
+//  SIDEBAR MOBILE
+// ══════════════════════════════════════════
+function toggleSidebar(){
+  const sb  = document.getElementById('sidebar');
+  const ov  = document.getElementById('sb-overlay');
+  const open= sb.classList.toggle('open');
+  ov.style.display = open ? 'block' : 'none';
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sb-overlay').style.display='none';
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+renderDashboard();
+document.getElementById('badge-jml').textContent = DB.length;
+</script>
+</body>
+</html>
